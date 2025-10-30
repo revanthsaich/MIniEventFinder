@@ -14,7 +14,7 @@ app.get("/", (req, res) => res.send("API running"));
 
 // Create an event
 app.post("/api/events", (req, res) => {
-  const { title, description, location, date, maxParticipants, currentParticipants } = req.body;
+  const { title, description, location, date, maxParticipants, currentParticipants, latitude, longitude } = req.body;
 
   // Basic validation
   if (!title || !location || !date || maxParticipants == null) {
@@ -47,6 +47,14 @@ app.post("/api/events", (req, res) => {
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
+
+  // Optional coordinates (allow numbers or numeric strings)
+  const lat = latitude != null ? Number(latitude) : null;
+  const lng = longitude != null ? Number(longitude) : null;
+  if (lat != null && !Number.isNaN(lat) && lng != null && !Number.isNaN(lng)) {
+    event.latitude = lat;
+    event.longitude = lng;
+  }
 
   events.push(event);
   return res.status(201).json(event);
